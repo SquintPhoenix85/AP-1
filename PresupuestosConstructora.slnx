@@ -5,4 +5,5 @@
   <Project Path="Infrastructure/Infrastructure.csproj" />
   <Project Path="Tests/Tests.csproj" />
   <Project Path="UI/UI.csproj" />
+  <Project Path="UI.Tests/UI.Tests.csproj" />
 </Solution>

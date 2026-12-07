@@ -1,13 +1,6 @@
-﻿using System;
-using System.IO;
-using System.Windows;
-using Microsoft.EntityFrameworkCore;
+﻿using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
-using Presupuestos.Application.Interfaces;
-using Presupuestos.Application.Services;
-using Presupuestos.Domain.Interfaces;
-using Presupuestos.Infrastructure.Data;
-using Presupuestos.Infrastructure.Repositories;
+using UI.Services;
 
 namespace UI
 {
@@ -22,43 +15,46 @@ namespace UI
         {
             base.OnStartup(e);
 
-            var services = new ServiceCollection();
-            ConfigureServices(services);
+            try
+            {
+                var localApplicationDataPath =
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                var databasePath = DatabasePathResolver.Resolve(
+                    localApplicationDataPath,
+                    AppContext.BaseDirectory);
+                var services = new ServiceCollection();
+                AppServiceRegistration.ConfigureServices(services, databasePath, localApplicationDataPath);
 
-            _serviceProvider = services.BuildServiceProvider();
+                _serviceProvider = services.BuildServiceProvider(new ServiceProviderOptions
+                {
+                    ValidateScopes = true,
+                    ValidateOnBuild = true
+                });
 
-            using var scope = _serviceProvider.CreateScope();
-            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            context.Database.EnsureCreated();
+                AppServiceRegistration.InitializeDatabase(
+                    _serviceProvider.GetRequiredService<IServiceScopeFactory>());
 
-            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-            mainWindow.Show();
+                var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+                mainWindow.Show();
+            }
+            catch (Exception exception)
+            {
+                _serviceProvider?.Dispose();
+                _serviceProvider = null;
+
+                MessageBox.Show(
+                    $"No se pudo iniciar la aplicación ni abrir la base de datos. {exception.Message}",
+                    "Error de inicio",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                Shutdown(-1);
+            }
         }
 
         protected override void OnExit(ExitEventArgs e)
         {
             _serviceProvider?.Dispose();
             base.OnExit(e);
-        }
-
-        private static void ConfigureServices(IServiceCollection services)
-        {
-            var dbPath = Path.Combine(AppContext.BaseDirectory, "presupuestos.db");
-
-            services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlite($"Data Source={dbPath}"));
-
-            services.AddScoped<IMaterialRepository, MaterialRepository>();
-            services.AddScoped<IAPURepository, APURepository>();
-            services.AddScoped<IPresupuestoRepository, PresupuestoRepository>();
-            services.AddScoped<IEquipoRepository, EquipoRepository>();
-            services.AddScoped<IManoObraRepository, ManoObraRepository>();
-
-            services.AddScoped<IMaterialService, MaterialService>();
-            services.AddScoped<IAPUService, APUService>();
-            services.AddScoped<IPresupuestoService, PresupuestoService>();
-
-            services.AddTransient<MainWindow>();
         }
     }
 }

@@ -6,8 +6,13 @@ namespace Presupuestos.Tests.Fakes;
 public class FakeMaterialRepository : IMaterialRepository
 {
     private readonly List<Material> _data = new();
+    public int AddCount { get; private set; }
 
-    public void Add(Material entity) => _data.Add(entity);
+    public void Add(Material entity)
+    {
+        AddCount++;
+        _data.Add(entity);
+    }
 
     public void Update(Material entity)
     {

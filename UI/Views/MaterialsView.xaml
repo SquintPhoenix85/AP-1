@@ -1,0 +1,190 @@
+<UserControl x:Class="UI.Views.MaterialsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <Grid Margin="32">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.5*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="0.9*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0"
+                Padding="24"
+                Background="{DynamicResource AppSurfaceBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel LastChildFill="False">
+                    <TextBlock Text="Materiales"
+                               FontSize="22"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AppForegroundBrush}"
+                               VerticalAlignment="Center" />
+                    <Button Content="Actualizar"
+                            Command="{Binding RefreshCommand}"
+                            AutomationProperties.Name="Actualizar lista de materiales"
+                            DockPanel.Dock="Right"
+                            Margin="16,0,0,0"
+                            Padding="12,6" />
+                </DockPanel>
+
+                <TextBlock Grid.Row="1"
+                           Text="{Binding LoadError}"
+                           Margin="0,14,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource AppErrorBrush}" />
+                <TextBlock Grid.Row="2"
+                           Text="{Binding StatusMessage}"
+                           Margin="0,10,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource AppMutedForegroundBrush}" />
+
+                <Grid Grid.Row="3" Margin="0,20,0,0">
+                    <TextBlock Text="Cargando materiales..."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource AppMutedForegroundBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock Text="Todavía no hay materiales. Usa el formulario para registrar el primero."
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               MaxWidth="360"
+                               Foreground="{DynamicResource AppMutedForegroundBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsEmpty}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <DataGrid ItemsSource="{Binding Materials}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              GridLinesVisibility="Horizontal"
+                              HeadersVisibility="Column">
+                        <DataGrid.Style>
+                            <Style TargetType="DataGrid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasMaterials}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.Style>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="2*" />
+                            <DataGridTextColumn Header="Unidad" Binding="{Binding Unidad}" Width="*" />
+                            <DataGridTextColumn Header="Rendimiento"
+                                                Binding="{Binding RendimientoUnitario, StringFormat={}{0:N2}}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="Precio unitario"
+                                                Binding="{Binding PrecioUnitario, StringFormat={}{0:C2}}"
+                                                Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Column="2"
+                Padding="24"
+                Background="{DynamicResource AppSurfaceBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <StackPanel>
+                <TextBlock Text="Nuevo material"
+                           FontSize="22"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource AppForegroundBrush}" />
+                <TextBlock Text="Registra los datos básicos del recurso."
+                           Margin="0,6,0,20"
+                           Foreground="{DynamicResource AppMutedForegroundBrush}" />
+
+                <TextBlock Text="Nombre"
+                           Margin="0,0,0,6"
+                           Foreground="{DynamicResource AppForegroundBrush}" />
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="100"
+                         AutomationProperties.Name="Nombre del material"
+                         TabIndex="0" />
+
+                <TextBlock Text="Unidad de medida"
+                           Margin="0,16,0,6"
+                           Foreground="{DynamicResource AppForegroundBrush}" />
+                <ComboBox ItemsSource="{Binding UnitOptions}"
+                          SelectedItem="{Binding SelectedUnit, Mode=TwoWay}"
+                          AutomationProperties.Name="Unidad de medida"
+                          TabIndex="1" />
+
+                <TextBlock Text="Rendimiento"
+                           Margin="0,16,0,6"
+                           Foreground="{DynamicResource AppForegroundBrush}" />
+                <TextBox Text="{Binding YieldText, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Rendimiento del material"
+                         ToolTip="Usa el separador decimal de tu región."
+                         TabIndex="2" />
+
+                <TextBlock Text="Precio unitario"
+                           Margin="0,16,0,6"
+                           Foreground="{DynamicResource AppForegroundBrush}" />
+                <TextBox Text="{Binding UnitPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Precio unitario"
+                         ToolTip="Usa el separador decimal de tu región."
+                         TabIndex="3" />
+
+                <TextBlock Text="{Binding ValidationError}"
+                           Margin="0,14,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource AppErrorBrush}" />
+                <TextBlock Text="{Binding PersistenceError}"
+                           Margin="0,8,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource AppErrorBrush}" />
+
+                <Button Content="Guardar material"
+                        Command="{Binding CreateCommand}"
+                        IsDefault="True"
+                        AutomationProperties.Name="Guardar material"
+                        Margin="0,20,0,0"
+                        Padding="16,9"
+                        Background="{DynamicResource AppAccentBrush}"
+                        Foreground="{DynamicResource AppAccentForegroundBrush}"
+                        TabIndex="4" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
